@@ -2,7 +2,8 @@ import random
 
 class Game21:
     def __init__(self):
-        # Start immediately with a fresh round
+        self.player_score = 0
+        self.dealer_score = 0
         self.new_round()
 
     # ROUND MANAGEMENT
@@ -29,6 +30,8 @@ class Game21:
 
         # The first dealer card starts hidden until Stand is pressed
         self.dealer_hidden_revealed = False
+        self.round_over=False
+        self.deal_initial_cards()
 
     def deal_initial_cards(self):
         """
@@ -52,9 +55,9 @@ class Game21:
         return [f"{rank}{suit}" for rank in ranks for suit in suits]
 
     def draw_card(self):
-        """
-        Return the next card in the shuffled deck.
-        """
+        #draw the next card from the deck and increment the position pointer
+        if self.deck_position >= len(self.deck):
+            raise ValueError("No more cards in the deck")
         card = self.deck[self.deck_position]
         self.deck_position += 1
         return card
@@ -83,51 +86,79 @@ class Game21:
         return int(rank)
 
     def hand_total(self, hand):
-        """
-        Calculates the best possible total for a hand.
-        Aces are counted as 11 unless this would bust the hand,
-        in which case they are reduced to 1.
-
-        Suggested Process:
-        1. Count all Aces as 11 initially.
-        2. If total > 21, subtract 10 for each Ace, so it effectively makes them = 1
-        """
+        total=sum(self.card_value(card) for card in hand)
+        # Adjust for Aces if total is over 21
+        aces = sum(1 for card in hand if card[:-1] == "A")
+        while total > 21 and aces:
+            total -= 10  # Count one Ace as 1 instead of 11
+            aces -= 1
+        return total    
 
     # PLAYER ACTIONS
 
     def player_hit(self):
-        # TODO: Add one card to the player's hand and return it, so the UI can display the card. Remove pass when complete.
-        pass
+        # Player takes a card from the deck and adds it to their hand.
+        if self.round_over:
+            return None  # No action if the round is over
+        card = self.draw_card()
+        self.player_hand.append(card)
+        return card
 
     def player_total(self):
-        # TODO: Return the player's total. Remove pass when complete.
-        pass
+        #Return the player's total. Remove pass when complete.
+        return self.hand_total(self.player_hand)
 
     # DEALER ACTIONS
 
     def reveal_dealer_card(self):
-        # TODO: Called when the player presses Stand. After this, the UI should show both dealer cards. Remove pass when complete.
-        pass
+        # Called when the player presses Stand. After this, the UI should show both dealer cards. Remove pass when complete.
+        self.dealer_hidden_revealed = True
 
 
     def dealer_total(self):
-        # TODO: Return the dealer's total. Remove pass when complete.
-        pass
+        # Return the dealer's total. Remove pass when complete.
+        if self.dealer_hidden_revealed:
+            return self.hand_total(self.dealer_hand)
+        else:
+            # Hide the value of the hidden card
+            return self.card_value(self.dealer_hand[0])
 
     def play_dealer_turn(self):
-        # TODO: Dealer must hit until their total is 17 or more, then stand.  Remove pass when complete.
-        pass
+        # Dealer must hit until their total is 17 or more, then stand.  Remove pass when complete.
+        if not self.dealer_hidden_revealed:
+            self.reveal_dealer_card()
+            new_cards = []
+        
+        while self.dealer_total() < 17:
+            card= self.draw_card()
+            self.dealer_hand.append(self.draw_card())
+            new_cards.append(card)
+        return new_cards  # Return the list of new cards drawn by the dealer
 
     # WINNER DETERMINATION
 
     def decide_winner(self):
-        # TODO: Decide the outcome of the round.
-        """
-        Example: return the following text messages:
-        - "Player busts. Dealer wins!"
-        - "Dealer busts. Player wins!"
-        - "Player wins!"
-        - "Dealer wins!"
-        - "Push (tie)."
-        """
+        # Determine the winner of the round based on the final totals. Remove pass when complete.
+        player_total = self.player_total()
+        dealer_total = self.dealer_total()
+        if player_total > 21:
+            result = "Dealer wins! Player busts."
+            self.dealer_score += 1
+        elif dealer_total > 21:
+            result = "Player wins! Dealer busts."
+            self.player_score += 1
+        elif player_total > dealer_total:
+            result = "Player wins!"
+            self.player_score += 1
+        elif dealer_total > player_total:
+            result = "Dealer wins!"
+            self.dealer_score += 1
+        else:
+            result = "It's a tie!"
+        self.round_over = True
+        return result
+
+    def get_scores(self):
+        # Return the current scores as a tuple (player_score, dealer_score)
+        return self.player_score, self.dealer_score
 

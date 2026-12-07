@@ -1,0 +1,128 @@
+
+QMainWindow {
+    background-color: #14251f;
+}
+
+QWidget {
+    color: #ffffff;
+    font-family: Arial;
+    font-size: 15px;
+}
+
+#title {
+    font-size: 30px;
+    font-weight: bold;
+    color: #f5d77b;
+    padding: 10px;
+}
+
+#subtitle {
+    color: #c4d5ca;
+    font-size: 15px;
+}
+
+#scoreboard {
+    background-color: #203b30;
+    border: 2px solid #d6b85c;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 19px;
+    font-weight: bold;
+    color: #f5d77b;
+}
+
+QGroupBox {
+    border: 2px solid #557c65;
+    border-radius: 12px;
+    margin-top: 15px;
+    padding: 15px;
+    font-size: 18px;
+    font-weight: bold;
+    color: #f5d77b;
+}
+
+QGroupBox::title {
+    subcontrol-origin: margin;
+    left: 15px;
+    padding: 0 8px;
+}
+
+#card {
+    background-color: #ffffff;
+    color: #17231d;
+    border: 2px solid #d6b85c;
+    border-radius: 10px;
+    font-size: 25px;
+    font-weight: bold;
+    min-width: 65px;
+    min-height: 95px;
+    margin: 5px;
+}
+
+#card[suit="red"] {
+    color: #d32f2f;
+}
+
+#card[suit="black"] {
+    color: #17231d;
+}
+
+#total {
+    font-size: 19px;
+    font-weight: bold;
+    padding: 8px;
+}
+
+#feedback {
+    font-size: 19px;
+    font-weight: bold;
+    padding: 12px;
+    border-radius: 10px;
+    background-color: #203b30;
+    color: #ffffff;
+}
+
+#feedback[result="win"] {
+    background-color: #176b3a;
+    color: #ffffff;
+}
+
+#feedback[result="lose"] {
+    background-color: #982f35;
+    color: #ffffff;
+}
+
+#feedback[result="tie"] {
+    background-color: #8a691c;
+    color: #ffffff;
+}
+
+QPushButton {
+    background-color: #d6b85c;
+    color: #17231d;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 20px;
+    font-size: 16px;
+    font-weight: bold;
+    min-width: 100px;
+}
+
+QPushButton:hover {
+    background-color: #f5d77b;
+}
+
+QPushButton:pressed {
+    background-color: #b69a48;
+}
+
+QPushButton:disabled {
+    background-color: #66746d;
+    color: #d0d0d0;
+}
+
+#footer {
+    color: #c4d5ca;
+    font-size: 13px;
+    padding: 8px;
+}
