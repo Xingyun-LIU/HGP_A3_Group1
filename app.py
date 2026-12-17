@@ -1,5 +1,5 @@
-from PyQt6.QtWidgets import QApplication, QMainWindow, QLabel
-from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QApplication, QMainWindow, QLabel,QPushButton,QWidget,QVBoxLayout,QGroupBox,QMessageBox,QSizePolicy
+from PyQt6.QtCore import Qt,QTimer
 import sys
 
 # this project should use a modular approach - try to keep UI logic and game logic separate
@@ -11,16 +11,39 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle("Game of 21")
 
+        #initial window size
+        self.resize(900,700)
+
+        #prevent the window from limitation
+        self.setMinimumSize(650,550)
+
         # set the windows dimensions
         self.setGeometry(200, 200, 400, 400)
 
         self.game = Game21()
 
+        #theme switching
+        self.current_theme='dark'
+
+        #control the dealer's automatic card dealing
+        self.dealer_timer=QTimer(self)
+        self.dealer_timer.timeout.connect(self.dealer_draw_step)
+        self.dealer_pending_cards=[]
+
+        #create the interface
         self.initUI()
 
+        #load the default theme
+        self.load_theme()
+
+        #display the initial game cards
+        self.new_round_setup()
+
+    #user interface
     def initUI(self):
-        # Create and arrange widgets and layout. Remove pass when complete.
-        pass
+        # the central widget holds all other interface elements
+        central_widget=QWidget()
+        
         # TODO: Dealer Section with cards
 
         # TODO: Player Section with cards
