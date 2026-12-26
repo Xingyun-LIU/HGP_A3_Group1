@@ -1,9 +1,17 @@
-from PyQt6.QtWidgets import QApplication, QMainWindow, QLabel,QPushButton,QWidget,QVBoxLayout,QGroupBox,QMessageBox,QSizePolicy
-from PyQt6.QtCore import Qt,QTimer
+from PyQt6.QtWidgets import QApplication, QMainWindow, QLabel,QPushButton,QWidget,QVBoxLayout,QHBoxLayout,QGroupBox,QMessageBox,QSizePolicy
+from PyQt6.QtCore import Qt,QTimer,QSize,QUrl
+from PyQt6.QtGui import QIcon
+from pathlib import Path
 import sys
 
 # this project should use a modular approach - try to keep UI logic and game logic separate
 from game_logic import Game21
+
+try:
+    from PyQt6.QtMultimedia import QSoundEffect
+    SOUND_AVAILABLE = True
+except ImportError:
+    SOUND_AVAILABLE = False
 
 class MainWindow(QMainWindow):
 
@@ -17,9 +25,6 @@ class MainWindow(QMainWindow):
         #prevent the window from limitation
         self.setMinimumSize(650,550)
 
-        # set the windows dimensions
-        self.setGeometry(200, 200, 400, 400)
-
         self.game = Game21()
 
         #theme switching
@@ -30,6 +35,13 @@ class MainWindow(QMainWindow):
         self.dealer_timer.timeout.connect(self.dealer_draw_step)
         self.dealer_pending_cards=[]
 
+        # File paths
+        self.base_path = Path(__file__).resolve().parent
+
+        # Initialise sounds
+        self.sounds = {}
+        self.init_sounds()
+
         #create the interface
         self.initUI()
 
@@ -38,6 +50,43 @@ class MainWindow(QMainWindow):
 
         #display the initial game cards
         self.new_round_setup()
+
+    #Sound setting
+    def init_sounds(self):
+        
+                if not SOUND_AVAILABLE:
+                    print("Sound support unavailable.")
+                    return
+                sound_files={
+                    "hit":"hitsound.wav",
+                    "stand":"flipcard.mp3",
+                    "win":"youwin.wav",
+                    "lose":"youlose.mp3",
+                    "card":"nnewround.wav"
+                }
+                for name, filename in sound_files.items():
+        
+                    sound_path = self.base_path / "sounds" / filename
+        
+                    if sound_path.exists():
+        
+                        sound = QSoundEffect(self)
+                        sound.setSource(
+                            QUrl.fromLocalFile(str(sound_path))
+                        )
+                        sound.setVolume(0.45)
+        
+                        self.sounds[name] = sound
+                    else:
+                        print(f"Sound file not found: {sound_path}")
+        
+    def play_sound(self, sound_name):
+        
+                sound = self.sounds.get(sound_name)
+        
+                if sound is not None:
+                    sound.play()
+    
 
     #user interface
     def initUI(self):
@@ -236,6 +285,29 @@ class MainWindow(QMainWindow):
 
         main_layout.addWidget(self.footer_label)
 
+        # Set PNG icons after creating all buttons
+        self.set_button_icons()
+
+    #Icons
+    def set_button_icons(self):
+        icon_files={
+            self.hit_button:"circle-plus.png",
+            self.stand_button:"hand.png",
+            self.new_round_button:"refresh-cw.png",
+            self.theme_button:"sun-moon.png"
+        }
+        for button, filename in icon_files.items():
+
+            icon_path = self.base_path / "icons" / filename
+
+            if icon_path.exists():
+
+                button.setIcon(QIcon(str(icon_path)))
+                button.setIconSize(QSize(24, 24))
+
+            else:
+                print(f"Icon not found: {icon_path}")
+
 
     # BUTTON ACTIONS
 
@@ -269,13 +341,13 @@ class MainWindow(QMainWindow):
             result = self.game.decide_winner()
 
             self.feedback_label.setText(
-                "BUST! " + result
+                "BUST! " + str(result)
             )
 
             self.feedback_label.setProperty(
                 "result", "lose"
             )
-
+            self.play_sound("lose")
             self.end_round()
         else:
 
@@ -287,41 +359,111 @@ class MainWindow(QMainWindow):
     def on_stand(self):
         if self.game.round_over:
             return
+        self.play_sound("stand")
 
         # Reveal the dealer's hidden card.
         self.game.reveal_dealer_card()
 
+        # Save the dealer's original cards before drawing
+        initial_dealer_cards = list(self.game.dealer_hand)
+
         # Get the cards the dealer needs to draw.
-        self.dealer_pending_cards = (
+        self.dealer_pending_cards = list(
             self.game.play_dealer_turn()
         )
 
-        # Reveal the dealer's original cards.
-        self.update_dealer_cards(full=True)
+        # Display only the original cards initially.
+        # The additional cards will appear one at a time.
+        self.clear_layout(self.dealerCardsLayout)
 
-        # Display the dealer's current total.
+        for card in initial_dealer_cards:
+            self.add_card(self.dealerCardsLayout, card)
+
         self.dealer_total_label.setText(
-            f"Dealer Total: {self.game.dealer_total()}"
+            "Dealer is drawing..."
         )
-        # Disable player actions during the dealer's turn.
+
+        # Disable player actions during dealer's turn
         self.hit_button.setEnabled(False)
         self.stand_button.setEnabled(False)
 
-        # If the dealer has no new cards to draw, finish immediately.
+        self.feedback_label.setText("Dealer's turn...")
+
+        # If no extra cards are needed, finish immediately
         if not self.dealer_pending_cards:
             self.finish_dealer_turn()
             return
 
-        # Show newly drawn dealer cards one at a time.
+        # Start automatic card dealing
         self.dealer_timer.start(650)
 
-        self.feedback_label.setText(
-            "Dealer's turn..."
+    def on_new_round(self):
+        # Stop any ongoing dealer animation
+        self.dealer_timer.stop()
+        self.dealer_pending_cards = []
+
+        self.game.new_round()
+
+        self.new_round_setup()
+
+        self.play_sound("card")
+
+    #Dealer animation
+    def dealer_draw_step(self):
+
+        if not self.dealer_pending_cards:
+
+            self.dealer_timer.stop()
+            self.finish_dealer_turn()
+            return
+
+        # Display the next dealer card
+        card = self.dealer_pending_cards.pop(0)
+
+        self.add_card(self.dealerCardsLayout, card)
+
+        self.play_sound("card")
+       # Finish when all cards have been displayed
+        if not self.dealer_pending_cards:
+
+            self.dealer_timer.stop()
+            self.finish_dealer_turn()
+    
+    def finish_dealer_turn(self):
+
+        self.dealer_timer.stop()
+
+        # Display all dealer cards
+        self.update_dealer_cards(full=True)
+
+        # Update dealer total
+        dealer_total = self.game.dealer_total()
+
+        self.dealer_total_label.setText(
+            f"Dealer Total: {dealer_total}"
         )
 
-    def on_new_round(self):
-        self.game.new_round()
-        self.new_round_setup()
+        # Determine winner
+        result = self.game.decide_winner()
+        result_text = str(result)
+
+        self.feedback_label.setText(result_text)
+
+        # Determine result style and sound
+        result_lower = result_text.lower()
+
+        if "win" in result_lower or "player" in result_lower:
+            self.feedback_label.setProperty("result", "win")
+            self.play_sound("win")
+
+        elif "draw" in result_lower or "tie" in result_lower:
+            self.feedback_label.setProperty("result", "draw")
+
+        else:
+            self.feedback_label.setProperty("result", "lose")
+            self.play_sound("lose")
+
+        self.end_round()
 
     # HELPER METHODS
 
@@ -335,9 +477,11 @@ class MainWindow(QMainWindow):
 
     def add_card(self, layout, card_text):
         # Create a QLabel showing the card value and add it to the chosen layout.
-        label = QLabel(card_text)
-        layout.addWidget(label)
+        label = QLabel(str(card_text))
+        label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         label.setProperty("card", True)
+        label.setMinimumSize(65, 90)
+        layout.addWidget(label)
 
     def update_dealer_cards(self, full=False):
         # Show dealer cards; hide the first card until revealed
@@ -351,26 +495,101 @@ class MainWindow(QMainWindow):
 
         # TODO: update relevant labels in response to dealer actions. Remove pass when complete
         if full:
-            pass
+            self.dealer_total_label.setText(
+                f"Dealer Total: {self.game.dealer_total()}"
+            )
         else:
-            pass
+            self.dealer_total_label.setText(
+                "Dealer Total: Hidden"
+            )
 
     def new_round_setup(self):
-        # TODO: Prepare a fresh visual layout
+        self.dealer_timer.stop()
+        self.dealer_pending_cards = []
 
-        # TODO: update relevant labels (reset dealer and player totals)
+        # Clear old cards
+        self.clear_layout(self.dealerCardsLayout)
+        self.clear_layout(self.playerCardsLayout)
 
-        # TODO: display new cards for dealers and players
+        # Display player's cards
+        for card in self.game.player_hand:
+            self.add_card(self.playerCardsLayout, card)
 
-        # TODO: enable buttons for Stand and Hit - Remove pass when complete
-        pass
+        # Display dealer's cards, hiding the first card
+        self.update_dealer_cards(full=False)
+
+        # Update totals
+        self.player_total_label.setText(
+            f"Player Total: {self.game.player_total()}"
+        )
+
+        self.dealer_total_label.setText(
+            "Dealer Total: Hidden"
+        )
+
+        # Reset feedback message
+        self.feedback_label.setText(
+            "Your turn! Choose Hit or Stand."
+        )
+
+        self.feedback_label.setProperty("result", "")
+
+        # Enable player buttons
+        self.hit_button.setEnabled(True)
+        self.stand_button.setEnabled(True)
+
+        # Refresh styles
+        self.feedback_label.style().unpolish(self.feedback_label)
+        self.feedback_label.style().polish(self.feedback_label)
 
 
     def end_round(self):
-        # TODO: Disable button actions after the round ends. Remove pass when complete
-        pass
+        self.dealer_timer.stop()
 
+        # Prevent further player actions
+        self.hit_button.setEnabled(False)
+        self.stand_button.setEnabled(False)
 
+        # Ensure the game model is marked as finished
+        # The game logic should set round_over when a result is decided.
+
+        # Refresh feedback styling
+        self.feedback_label.style().unpolish(self.feedback_label)
+        self.feedback_label.style().polish(self.feedback_label)
+
+  #Theme settiing
+    def load_theme(self):
+
+        if self.current_theme == "dark":
+            filename = "style.qss"
+
+        else:
+            filename = "style_light.qss"
+
+        theme_path = self.base_path / filename
+
+        if theme_path.exists():
+
+            with open(theme_path, "r", encoding="utf-8") as file:
+                self.setStyleSheet(file.read())
+
+        else:
+            print(f"Theme file not found: {theme_path}")
+
+    def toggle_theme(self):
+
+        if self.current_theme == "dark":
+
+            self.current_theme = "light"
+            self.theme_button.setText("THEME: LIGHT")
+
+        else:
+
+            self.current_theme = "dark"
+            self.theme_button.setText("THEME: DARK")
+
+        self.load_theme()
+    
 # complete
 
 if __name__ == '__main__':
