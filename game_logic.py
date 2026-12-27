@@ -1,4 +1,4 @@
-import random
+gitimport random
 
 class Game21:
     def __init__(self):
@@ -54,6 +54,9 @@ class Game21:
         suits = ["♠", "♥", "♦", "♣"]
         return [f"{rank}{suit}" for rank in ranks for suit in suits]
 
+    #HHG I fixed the draw card method provided in the template.
+    #The original method had a print() statement after return card. Python never executes code after a return statement, so that debug statement was unreachable.
+    #So I chose to remove it.
     def draw_card(self):
         #draw the next card from the deck and increment the position pointer
         if self.deck_position >= len(self.deck):
@@ -61,7 +64,7 @@ class Game21:
         card = self.deck[self.deck_position]
         self.deck_position += 1
         return card
-        print(f"Drawn card: {card}")  # Debugging output
+        
 
     # HAND VALUES + ACE HANDLING
 
