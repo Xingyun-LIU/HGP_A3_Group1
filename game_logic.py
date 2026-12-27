@@ -28,7 +28,7 @@ class Game21:
         #The first dealer card starts hidden until Stand is pressed
         self.dealer_hidden_revealed = False
         self.round_over = False
-        self.result = False
+        self.result = None
         #deal two starting cards for each player
         self.deal_initial_cards()
 
@@ -93,6 +93,16 @@ class Game21:
             total -= 10 
             aces -= 1
         return total    
+ 
+ # PLAYER AND DEALER TOTALS
+
+    def player_total(self):
+        """
+        Return the player's current hand total.
+        This method is used by app.py.
+        """
+        return self.hand_total(self.player_hand)
+
 
     #Hatice Hazal - BLACKJACK RULES
     #I implemented additional winning conditions
@@ -161,75 +171,86 @@ class Game21:
     def play_dealer_turn(self):
         #dealer must hit until their total is 17 or more, then stand
         #Remove pass when complete.
-        if not self.dealer_hidden_revealed:
-            self.reveal_dealer_card()
-            #store any additional cards drawn by the dealer
-            new_cards = []
-        #the dealer must draw while their total is below 17
+        self.reveal_dealer_card()
+        new_cards = []
         while self.dealer_total() < 17:
-            card= self.draw_card()
-            self.dealer_hand.append(self.draw_card())
-            new_cards.append(card)
-        return new_cards 
+         card = self.draw_card()
+         self.dealer_hand.append(card)
+         new_cards.append(card)
+        return new_cards
     
     #WINNER DETERMINATION
     #Hatice Hazal - Compare the final player and dealer totals to determine the round outcome
     def decide_winner(self):
-         #to prevent the same round from being scored more than once
+
         if self.round_over:
             return self.result
-        
-        #reveal the dealer's full hand before comparing totals
+
         self.reveal_dealer_card()
         player_total = self.player_total()
         dealer_total = self.hand_total(self.dealer_hand)
 
-        #check for natural Blackjack before other winning conditions
-        player_blackjack = self.is_natural_blackjack(self.player_hand)
-        dealer_blackjack = self.is_natural_blackjack(self.dealer_hand)
+        player_blackjack = self.is_natural_blackjack(
+            self.player_hand
+        )
+        dealer_blackjack = self.is_natural_blackjack(
+            self.dealer_hand
+        )
 
-        #to determine the winner based on the final totals
+        # Natural Blackjack
         if player_blackjack and dealer_blackjack:
             self.result = "Both have Blackjack! It's a tie."
             self.statistics["pushes"] += 1
+
         elif player_blackjack:
             self.result = "Player wins with Natural Blackjack!"
             self.player_score += 1
             self.statistics["wins"] += 1
+
         elif dealer_blackjack:
             self.result = "Dealer wins with Natural Blackjack!"
             self.dealer_score += 1
             self.statistics["losses"] += 1
-        if player_total > 21:
+
+        # Bust
+        elif player_total > 21:
             self.result = "Dealer wins! Player busts."
             self.dealer_score += 1
             self.statistics["losses"] += 1
+
         elif dealer_total > 21:
             self.result = "Player wins! Dealer busts."
             self.player_score += 1
             self.statistics["wins"] += 1
+
+        # Special winning conditions
         elif self.has_triple_sevens(self.player_hand):
             self.result = "Player wins with Triple Sevens!"
             self.player_score += 1
             self.statistics["wins"] += 1
+
         elif self.has_five_card_charlie(self.player_hand):
             self.result = "Player wins with Five-Card Charlie!"
             self.player_score += 1
             self.statistics["wins"] += 1
+
+        # Normal comparison
         elif player_total > dealer_total:
             self.result = "Player wins!"
             self.player_score += 1
-            self.statistics["losses"] += 1
             self.statistics["wins"] += 1
+
         elif dealer_total > player_total:
             self.result = "Dealer wins!"
             self.dealer_score += 1
             self.statistics["losses"] += 1
+
         else:
             self.result = "It's a tie!"
             self.statistics["pushes"] += 1
-        #mark the round as finished
+
         self.round_over = True
+
         return self.result
 
     def get_scores(self):
