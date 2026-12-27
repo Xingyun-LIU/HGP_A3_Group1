@@ -1,4 +1,4 @@
-from PyQt6.QtWidgets import QApplication, QMainWindow, QLabel,QPushButton,QWidget,QVBoxLayout,QHBoxLayout,QGroupBox,QMessageBox,QSizePolicy
+from PyQt6.QtWidgets import QApplication, QMainWindow, QLabel,QPushButton,QWidget,QVBoxLayout,QHBoxLayout,QGroupBox,QMessageBox,QSizePolicy,QGridLayout
 from PyQt6.QtCore import Qt,QTimer,QSize,QUrl
 from PyQt6.QtGui import QIcon
 from pathlib import Path
@@ -20,10 +20,10 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("Game of 21")
 
         #initial window size
-        self.resize(900,700)
+        self.resize(1000,860)
 
         #prevent the window from limitation
-        self.setMinimumSize(650,550)
+        self.setMinimumSize(800,750)
 
         self.game = Game21()
 
@@ -59,10 +59,10 @@ class MainWindow(QMainWindow):
                     return
                 sound_files={
                     "hit":"hitsound.wav",
-                    "stand":"flipcard.mp3",
+                    "stand":"filpcard.wav",
                     "win":"youwin.wav",
-                    "lose":"youlose.mp3",
-                    "card":"nnewround.wav"
+                    "lose":"youlose.wav",
+                    "card":"newround.wav"
                 }
                 for name, filename in sound_files.items():
         
@@ -86,8 +86,8 @@ class MainWindow(QMainWindow):
         
                 if sound is not None:
                     sound.play()
-    
 
+    
     #user interface
     def initUI(self):
         # The central widget holds all other interface elements.
@@ -142,79 +142,63 @@ class MainWindow(QMainWindow):
         main_layout.addWidget(self.score_label)
 
         #dealer section
+        
         self.dealer_group = QGroupBox("DEALER")
+        self.dealer_group.setMinimumHeight(230)
 
         dealer_layout = QVBoxLayout()
+        dealer_layout.setContentsMargins(15, 25, 15, 15)
+        dealer_layout.setSpacing(10)
 
-        self.dealerCardsLayout = QHBoxLayout()
-
+        self.dealerCardsLayout = QGridLayout()
         self.dealerCardsLayout.setAlignment(
             Qt.AlignmentFlag.AlignCenter
-        )
-
+            )
         self.dealerCardsLayout.setSpacing(10)
+        self.dealerCardsLayout.setRowMinimumHeight(0, 105)
 
-        self.dealer_total_label = QLabel(
-            "Dealer Total: Hidden"
-        )
-
+        self.dealer_total_label = QLabel("Dealer Total: Hidden")
         self.dealer_total_label.setObjectName("total")
-
         self.dealer_total_label.setAlignment(
             Qt.AlignmentFlag.AlignCenter
         )
-        
-        dealer_layout.addLayout(
-            self.dealerCardsLayout
-        )
+        self.dealer_total_label.setFixedHeight(35)
 
-        dealer_layout.addWidget(
-            self.dealer_total_label
-        )
+        dealer_layout.addLayout(self.dealerCardsLayout, 1)
+        dealer_layout.addWidget(self.dealer_total_label)
 
         self.dealer_group.setLayout(dealer_layout)
 
-        main_layout.addWidget(
-            self.dealer_group,
-            stretch=1
-        )
+        main_layout.addWidget(self.dealer_group, stretch=1)
 
         #player section
         self.player_group = QGroupBox("PLAYER")
+        self.player_group.setMinimumHeight(230)
 
         player_layout = QVBoxLayout()
+        player_layout.setContentsMargins(15, 25, 15, 15)
+        player_layout.setSpacing(10)
 
-        self.playerCardsLayout = QHBoxLayout()
-
+        self.playerCardsLayout = QGridLayout()
         self.playerCardsLayout.setAlignment(
             Qt.AlignmentFlag.AlignCenter
         )
-
         self.playerCardsLayout.setSpacing(10)
+        self.playerCardsLayout.setRowMinimumHeight(0, 105)
 
-        self.player_total_label = QLabel(
-            "Player Total: 0"
-        )
-
+        self.player_total_label = QLabel("Player Total: 0")
         self.player_total_label.setObjectName("total")
-
         self.player_total_label.setAlignment(
             Qt.AlignmentFlag.AlignCenter
         )
-        player_layout.addLayout(
-            self.playerCardsLayout
-        )
+        self.player_total_label.setFixedHeight(35)
 
-        player_layout.addWidget(
-            self.player_total_label
-        )
+        player_layout.addLayout(self.playerCardsLayout, 1)
+        player_layout.addWidget(self.player_total_label)
 
         self.player_group.setLayout(player_layout)
 
-        main_layout.addWidget(
-            self.player_group,
-            stretch=1
-        )
+        main_layout.addWidget(self.player_group, stretch=1)
 
         #feedback message
         self.feedback_label = QLabel(
@@ -228,6 +212,8 @@ class MainWindow(QMainWindow):
         )
 
         self.feedback_label.setWordWrap(True)
+        self.feedback_label.setMinimumHeight(60)
+        self.feedback_label.setMaximumHeight(70)
 
         main_layout.addWidget(
             self.feedback_label
@@ -240,20 +226,31 @@ class MainWindow(QMainWindow):
         self.hit_button = QPushButton("HIT")
         self.stand_button = QPushButton("STAND")
         self.new_round_button = QPushButton("NEW ROUND")
+        self.surrender_button = QPushButton("SURRENDER")
 
         # Connect buttons to their event handlers.
         self.hit_button.clicked.connect(self.on_hit)
         self.stand_button.clicked.connect(self.on_stand)
 
+        self.surrender_button.clicked.connect(
+        self.on_surrender
+        )
+
         self.new_round_button.clicked.connect(
-            self.on_new_round
+           self.on_new_round
         )
 
         button_layout.addWidget(self.hit_button)
         button_layout.addWidget(self.stand_button)
         button_layout.addWidget(self.new_round_button)
+        button_layout.addWidget(self.surrender_button)
 
         main_layout.addLayout(button_layout)
+
+        self.hit_button.setMinimumHeight(55)
+        self.stand_button.setMinimumHeight(55)
+        self.surrender_button.setMinimumHeight(55)
+        self.new_round_button.setMinimumHeight(55)
 
         #theme button
         theme_layout = QHBoxLayout()
@@ -271,6 +268,7 @@ class MainWindow(QMainWindow):
         theme_layout.addStretch()
 
         main_layout.addLayout(theme_layout)
+        self.theme_button.setMinimumHeight(55)
 
         #footer
         self.footer_label = QLabel(
@@ -287,6 +285,12 @@ class MainWindow(QMainWindow):
 
         # Set PNG icons after creating all buttons
         self.set_button_icons()
+
+    def update_scoreboard(self):
+         player_score, dealer_score = self.game.get_scores()
+         self.score_label.setText(
+            f"PLAYER: {player_score}     |     DEALER: {dealer_score}"
+        )
 
     #Icons
     def set_button_icons(self):
@@ -312,45 +316,57 @@ class MainWindow(QMainWindow):
     # BUTTON ACTIONS
 
     def on_hit(self):
-        # Player takes a card
-        card = self.game.player_hit()
-        self.add_card(self.playerCardsLayout, card)
 
-        # Ignore input if the round has already ended.
         if self.game.round_over:
             return
 
+        card = self.game.player_hit()
 
         if card is None:
             return
 
-        # Get the updated player total.
+        self.add_card(self.playerCardsLayout, card)
+        self.play_sound("hit")
         total = self.game.player_total()
 
         self.player_total_label.setText(
             f"Player Total: {total}"
         )
 
-        # Check whether the player has gone over 21.
+        # Player bust
         if total > 21:
-
             self.game.reveal_dealer_card()
-
             self.update_dealer_cards(full=True)
-
-            result = self.game.decide_winner()
-
             self.feedback_label.setText(
-                "BUST! " + str(result)
+                "BUST! " + str(self.game.result)
             )
-
-            self.feedback_label.setProperty(
-                "result", "lose"
-            )
+            self.feedback_label.setProperty("result", "lose")
             self.play_sound("lose")
             self.end_round()
-        else:
 
+        # Five-card Charlie
+        elif self.game.has_five_card_charlie(
+            self.game.player_hand
+        ):
+            result = self.game.decide_winner()
+            self.feedback_label.setText(result)
+            self.feedback_label.setProperty("result", "win")
+            self.play_sound("win")
+            self.update_dealer_cards(full=True)
+            self.end_round()
+
+        # Triple Sevens
+        elif self.game.has_triple_sevens(
+            self.game.player_hand
+        ):
+            result = self.game.decide_winner()
+            self.feedback_label.setText(result)
+            self.feedback_label.setProperty("result", "win")
+            self.play_sound("win")
+            self.update_dealer_cards(full=True)
+            self.end_round()
+
+        else:
             self.feedback_label.setText(
                 f"You drew {card}. Your total is {total}."
             )
@@ -396,6 +412,38 @@ class MainWindow(QMainWindow):
 
         # Start automatic card dealing
         self.dealer_timer.start(650)
+
+    def on_surrender(self):
+
+        # Prevent surrender after the round has ended
+        if self.game.round_over:
+            return
+
+        # Stop any dealer animation
+        self.dealer_timer.stop()
+        self.dealer_pending_cards = []
+
+        # Surrender the current hand
+        result = self.game.player_surrender()
+
+        if result is None:
+            return
+
+        # Reveal dealer's cards
+        self.game.reveal_dealer_card()
+        self.update_dealer_cards(full=True)
+
+        # Update dealer total
+        self.dealer_total_label.setText(
+            f"Dealer Total: {self.game.dealer_total()}"
+        )
+
+        # Display surrender result
+        self.feedback_label.setText(result)
+        self.feedback_label.setProperty("result", "lose")
+
+        # Finish the round and update scoreboard
+        self.end_round()
 
     def on_new_round(self):
         # Stop any ongoing dealer animation
@@ -449,20 +497,15 @@ class MainWindow(QMainWindow):
 
         self.feedback_label.setText(result_text)
 
-        # Determine result style and sound
-        result_lower = result_text.lower()
-
-        if "win" in result_lower or "player" in result_lower:
-            self.feedback_label.setProperty("result", "win")
+        if result_text.startswith("Player wins"):
+            self.feedback_label.setProperty("result","win")
             self.play_sound("win")
-
-        elif "draw" in result_lower or "tie" in result_lower:
-            self.feedback_label.setProperty("result", "draw")
-
-        else:
-            self.feedback_label.setProperty("result", "lose")
+        elif result_text.startswith("Dealer wins"):
+            self.feedback_label.setProperty("result","lose")
             self.play_sound("lose")
-
+        else:
+            self.feedback_label.setProperty("result","draw")
+        #update scoreboard & disable palyer actions
         self.end_round()
 
     # HELPER METHODS
@@ -476,12 +519,15 @@ class MainWindow(QMainWindow):
                 widget.deleteLater()
 
     def add_card(self, layout, card_text):
-        # Create a QLabel showing the card value and add it to the chosen layout.
-        label = QLabel(str(card_text))
-        label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        label.setProperty("card", True)
-        label.setMinimumSize(65, 90)
-        layout.addWidget(label)
+     label = QLabel(str(card_text))
+     label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+     label.setProperty("card", True)
+     label.setFixedSize(75, 105)
+     # Five cards per row
+     index = layout.count()
+     row = index // 5
+     column = index % 5
+     layout.addWidget(label, row, column)
 
     def update_dealer_cards(self, full=False):
         # Show dealer cards; hide the first card until revealed
@@ -537,6 +583,7 @@ class MainWindow(QMainWindow):
         # Enable player buttons
         self.hit_button.setEnabled(True)
         self.stand_button.setEnabled(True)
+        self.surrender_button.setEnabled(True)
 
         # Refresh styles
         self.feedback_label.style().unpolish(self.feedback_label)
@@ -545,10 +592,11 @@ class MainWindow(QMainWindow):
 
     def end_round(self):
         self.dealer_timer.stop()
-
+        self.update_scoreboard()
         # Prevent further player actions
         self.hit_button.setEnabled(False)
         self.stand_button.setEnabled(False)
+        self.surrender_button.setEnabled(False)
 
         # Ensure the game model is marked as finished
         # The game logic should set round_over when a result is decided.
