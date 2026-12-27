@@ -119,6 +119,7 @@ class Game21:
         return len(hand) == 5 and self.hand_total(hand) <= 21
 
     #PLAYER ACTIONS
+
     #Hatice Hazal - This is a method to handle the player's Hit action by drawing a card and checking for a bust
     def player_hit(self):
       #to prevent further actions after the round ends.
@@ -131,6 +132,16 @@ class Game21:
         if self.player_total() > 21:
             self.decide_winner()
         return card
+
+    #Hatice Hazal - This is to allow the player to surrender their hand and end the current round
+    def player_surrender(self):
+        if self.round_over:
+            return None
+        self.result = "Player surrendered. Dealer wins."
+        self.dealer_score += 1
+        self.statistics["losses"] += 1
+        self.round_over = True
+        return self.result
 
     #DEALER ACTIONS
 
