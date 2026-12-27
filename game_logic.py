@@ -39,13 +39,12 @@ class Game21:
         self.player_hand = [self.draw_card(), self.draw_card()]
         self.dealer_hand = [self.draw_card(), self.draw_card()]
 
-    # DECK AND CARD DRAWING
+    #DECK AND CARD DRAWING
 
     def create_deck(self):
         """
         Create a standard 52-card deck represented as text strings, e.g.:
         'A♠', '10♥', 'K♦'.
-
         Ranks: A, 2–10, J, Q, K
         Suits: spades, hearts, diamonds, clubs (with unicode symbols)
         """
@@ -62,7 +61,7 @@ class Game21:
         return card
         print(f"Drawn card: {card}")  # Debugging output
 
-    # HAND VALUES + ACE HANDLING
+    #HAND VALUES + ACE HANDLING
 
     def card_value(self, card):
         """
@@ -73,7 +72,8 @@ class Game21:
         - J, Q, K = 10
         - A is normally 11, may later count as 1 if needed
         """
-        rank = card[:-1]  # everything except the suit symbol
+        #everything except the suit symbol
+        rank = card[:-1]  
 
         if rank in ["J", "Q", "K"]:
             return 10
@@ -81,15 +81,16 @@ class Game21:
         if rank == "A":
             return 11  # Initially treat Ace as 11
 
-        # Otherwise it's a number from 2 to 10
+        #otherwise it's a number from 2 to 10
         return int(rank)
 
     def hand_total(self, hand):
         total=sum(self.card_value(card) for card in hand)
-        # Adjust for Aces if total is over 21
+        #adjust for Aces if total is over 21
         aces = sum(1 for card in hand if card[:-1] == "A")
         while total > 21 and aces:
-            total -= 10  # Count one Ace as 1 instead of 11
+            #count one Ace as 1 instead of 11
+            total -= 10 
             aces -= 1
         return total    
 
@@ -144,18 +145,16 @@ class Game21:
         return self.result
 
     #DEALER ACTIONS
-
     def reveal_dealer_card(self):
-        # Called when the player presses Stand. After this, the UI should show both dealer cards. Remove pass when complete.
+        #Called when the player presses Stand. After this, the UI should show both dealer cards. Remove pass when complete.
         self.dealer_hidden_revealed = True
 
-
     def dealer_total(self):
-        # Return the dealer's total. Remove pass when complete.
+        #Return the dealer's total. Remove pass when complete.
         if self.dealer_hidden_revealed:
             return self.hand_total(self.dealer_hand)
         else:
-            # Hide the value of the hidden card
+            #Hide the value of the hidden card
             return self.card_value(self.dealer_hand[0])
 
     #Hatice Hazal - Handle the dealer,s turn by drawing cards until reaching a total of 17 or higher
@@ -234,12 +233,12 @@ class Game21:
         return self.result
 
     def get_scores(self):
-        # Return the current scores as a tuple (player_score, dealer_score)
+        #Return the current scores as a tuple (player_score, dealer_score)
         return self.player_score, self.dealer_score
 
     #Hatice Hazal - STATISTICS
     #This will calculate the win rate for player by tracking wins, losses and ties
-    # Calculate and return the player's overall game statistics and win percentage.
+
     def get_statistics(self):
         #calculate the number of completed rounds.
         total_rounds = (
