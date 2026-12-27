@@ -4,6 +4,14 @@ class Game21:
     def __init__(self):
         self.player_score = 0
         self.dealer_score = 0
+        #Hatice Hazal - initialise counters to track the outcomes of completed game rounds
+        self.statistics = {
+            "wins": 0,
+            "losses": 0,
+            "pushes": 0
+        }
+        #Hatice Hazal - to store the result of the current round
+        self.result = None
         self.new_round()
 
     #ROUND MANAGEMENT
@@ -173,32 +181,43 @@ class Game21:
         #to determine the winner based on the final totals
         if player_blackjack and dealer_blackjack:
             self.result = "Both have Blackjack! It's a tie."
+            self.statistics["pushes"] += 1
         elif player_blackjack:
             self.result = "Player wins with Natural Blackjack!"
             self.player_score += 1
+            self.statistics["wins"] += 1
         elif dealer_blackjack:
             self.result = "Dealer wins with Natural Blackjack!"
             self.dealer_score += 1
+            self.statistics["losses"] += 1
         if player_total > 21:
             self.result = "Dealer wins! Player busts."
             self.dealer_score += 1
+            self.statistics["losses"] += 1
         elif dealer_total > 21:
             self.result = "Player wins! Dealer busts."
             self.player_score += 1
+            self.statistics["wins"] += 1
         elif self.has_triple_sevens(self.player_hand):
             self.result = "Player wins with Triple Sevens!"
             self.player_score += 1
+            self.statistics["wins"] += 1
         elif self.has_five_card_charlie(self.player_hand):
             self.result = "Player wins with Five-Card Charlie!"
             self.player_score += 1
+            self.statistics["wins"] += 1
         elif player_total > dealer_total:
             self.result = "Player wins!"
             self.player_score += 1
+            self.statistics["losses"] += 1
+            self.statistics["wins"] += 1
         elif dealer_total > player_total:
             self.result = "Dealer wins!"
             self.dealer_score += 1
+            self.statistics["losses"] += 1
         else:
             self.result = "It's a tie!"
+            self.statistics["pushes"] += 1
         #mark the round as finished
         self.round_over = True
         return self.result
@@ -206,3 +225,38 @@ class Game21:
     def get_scores(self):
         # Return the current scores as a tuple (player_score, dealer_score)
         return self.player_score, self.dealer_score
+
+    #Hatice Hazal - STATISTICS
+    #This will calculate the win rate for player by tracking wins, losses and ties
+    # Calculate and return the player's overall game statistics and win percentage.
+    def get_statistics(self):
+        #calculate the number of completed rounds.
+        total_rounds = (
+            self.statistics["wins"]
+            + self.statistics["losses"]
+            + self.statistics["pushes"]
+        )
+        #calculate the percentage of rounds won.
+        if total_rounds > 0:
+            win_percentage = (
+                self.statistics["wins"] / total_rounds
+            ) * 100
+        else:
+            win_percentage = 0
+        #return the statistics for the UI.
+        return {
+            "wins": self.statistics["wins"],
+            "losses": self.statistics["losses"],
+            "pushes": self.statistics["pushes"],
+            "total_rounds": total_rounds,
+            "win_percentage": round(win_percentage, 2)
+        }
+    #reset all accumulated statistics and scoreboard values.
+    def reset_statistics(self):
+        self.statistics = {
+            "wins": 0,
+            "losses": 0,
+            "pushes": 0
+        }
+        self.player_score = 0
+        self.dealer_score = 0
