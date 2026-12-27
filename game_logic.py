@@ -1,4 +1,4 @@
-gitimport random
+import random
 
 class Game21:
     def __init__(self):
@@ -6,31 +6,22 @@ class Game21:
         self.dealer_score = 0
         self.new_round()
 
-    # ROUND MANAGEMENT
-
+    #ROUND MANAGEMENT
+    #Hatice Hazal - Initialise a new game round by resetting the deck, hands and round state
     def new_round(self):
-        """
-        Prepares for a new round
-        Suggested process:
-        - Create and shuffle a new deck
-        - Reset card pointer
-        - Empty both hands
-        - Reset whether the dealer's hidden card has been revealed
-        """
         self.deck = self.create_deck()
         random.shuffle(self.deck)
-
-        # Instead of removing cards from the deck,
-        # we keep an index of the "next card" to deal.
+        #Instead of removing cards from the deck,
+        #we keep an index of the "next card" to deal.
         self.deck_position = 0
-
-        # Hands start empty; cards will be dealt after UI calls deal_initial_cards()
+        #Hands start empty; cards will be dealt after UI calls deal_initial_cards()
         self.player_hand = []
         self.dealer_hand = []
-
-        # The first dealer card starts hidden until Stand is pressed
+        #The first dealer card starts hidden until Stand is pressed
         self.dealer_hidden_revealed = False
-        self.round_over=False
+        self.round_over = False
+        self.result = False
+        #deal two starting cards for each player
         self.deal_initial_cards()
 
     def deal_initial_cards(self):
@@ -54,9 +45,6 @@ class Game21:
         suits = ["♠", "♥", "♦", "♣"]
         return [f"{rank}{suit}" for rank in ranks for suit in suits]
 
-    #HHG I fixed the draw card method provided in the template.
-    #The original method had a print() statement after return card. Python never executes code after a return statement, so that debug statement was unreachable.
-    #So I chose to remove it.
     def draw_card(self):
         #draw the next card from the deck and increment the position pointer
         if self.deck_position >= len(self.deck):
@@ -64,7 +52,7 @@ class Game21:
         card = self.deck[self.deck_position]
         self.deck_position += 1
         return card
-        
+        print(f"Drawn card: {card}")  # Debugging output
 
     # HAND VALUES + ACE HANDLING
 
@@ -97,21 +85,21 @@ class Game21:
             aces -= 1
         return total    
 
-    # PLAYER ACTIONS
-
+    #PLAYER ACTIONS
+    #Hatice Hazal - This is a method to handle the player's Hit action by drawing a card and checking for a bust
     def player_hit(self):
-        # Player takes a card from the deck and adds it to their hand.
+      #to prevent further actions after the round ends.
         if self.round_over:
-            return None  # No action if the round is over
+            return None
+        #to draw one card and add it to the player's hand.
         card = self.draw_card()
         self.player_hand.append(card)
+        #to check whether the player has exceeded 21.
+        if self.player_total() > 21:
+            self.decide_winner()
         return card
 
-    def player_total(self):
-        #Return the player's total. Remove pass when complete.
-        return self.hand_total(self.player_hand)
-
-    # DEALER ACTIONS
+    #DEALER ACTIONS
 
     def reveal_dealer_card(self):
         # Called when the player presses Stand. After this, the UI should show both dealer cards. Remove pass when complete.
@@ -126,42 +114,50 @@ class Game21:
             # Hide the value of the hidden card
             return self.card_value(self.dealer_hand[0])
 
+    #Hatice Hazal - Handle the dealer,s turn by drawing cards until reaching a total of 17 or higher
     def play_dealer_turn(self):
-        # Dealer must hit until their total is 17 or more, then stand.  Remove pass when complete.
+        #dealer must hit until their total is 17 or more, then stand
+        #Remove pass when complete.
         if not self.dealer_hidden_revealed:
             self.reveal_dealer_card()
+            #store any additional cards drawn by the dealer
             new_cards = []
-        
+        #the dealer must draw while their total is below 17
         while self.dealer_total() < 17:
             card= self.draw_card()
             self.dealer_hand.append(self.draw_card())
             new_cards.append(card)
-        return new_cards  # Return the list of new cards drawn by the dealer
-
-    # WINNER DETERMINATION
-
+        return new_cards 
+    
+    #WINNER DETERMINATION
+    #Hatice Hazal - Compare the final player and dealer totals to determine the round outcome
     def decide_winner(self):
-        # Determine the winner of the round based on the final totals. Remove pass when complete.
+         #to prevent the same round from being scored more than once
+        if self.round_over:
+            return self.result
+        #reveal the dealer's full hand before comparing totals
+        self.reveal_dealer_card()
         player_total = self.player_total()
-        dealer_total = self.dealer_total()
+        dealer_total = self.hand_total(self.dealer_hand)
+        #to determine the winner based on the final totals
         if player_total > 21:
-            result = "Dealer wins! Player busts."
+            self.result = "Dealer wins! Player busts."
             self.dealer_score += 1
         elif dealer_total > 21:
-            result = "Player wins! Dealer busts."
+            self.result = "Player wins! Dealer busts."
             self.player_score += 1
         elif player_total > dealer_total:
-            result = "Player wins!"
+            self.result = "Player wins!"
             self.player_score += 1
         elif dealer_total > player_total:
-            result = "Dealer wins!"
+            self.result = "Dealer wins!"
             self.dealer_score += 1
         else:
-            result = "It's a tie!"
+            self.result = "It's a tie!"
+        #mark the round as finished
         self.round_over = True
-        return result
+        return self.result
 
     def get_scores(self):
         # Return the current scores as a tuple (player_score, dealer_score)
         return self.player_score, self.dealer_score
-
