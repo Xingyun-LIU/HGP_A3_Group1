@@ -85,6 +85,31 @@ class Game21:
             aces -= 1
         return total    
 
+    #Hatice Hazal - BLACKJACK RULES
+    #I implemented additional winning conditions
+    #Natural Blackjack: an Ace and a 10-value card in the initial hand
+    #Triple Sevens: exactly three cards with a value of seven is a win
+    #Five-Card Charlie: five cards without exceeding 21 is a win
+
+    #check whether a hand contains a natural Blackjack
+    def is_natural_blackjack(self, hand):
+        if len(hand) != 2:
+            return False
+        ranks = [card[:-1] for card in hand]
+        return (
+            "A" in ranks
+            and any(rank in ["10", "J", "Q", "K"] for rank in ranks)
+        )
+    #check whether the hand contains exactly three sevens.
+    def has_triple_sevens(self, hand):
+        return (
+            len(hand) == 3
+            and all(card[:-1] == "7" for card in hand)
+        )
+    #check whether the player has five cards that isn,t more than 21
+    def has_five_card_charlie(self, hand):
+        return len(hand) == 5 and self.hand_total(hand) <= 21
+
     #PLAYER ACTIONS
     #Hatice Hazal - This is a method to handle the player's Hit action by drawing a card and checking for a bust
     def player_hit(self):
@@ -135,16 +160,36 @@ class Game21:
          #to prevent the same round from being scored more than once
         if self.round_over:
             return self.result
+        
         #reveal the dealer's full hand before comparing totals
         self.reveal_dealer_card()
         player_total = self.player_total()
         dealer_total = self.hand_total(self.dealer_hand)
+
+        #check for natural Blackjack before other winning conditions
+        player_blackjack = self.is_natural_blackjack(self.player_hand)
+        dealer_blackjack = self.is_natural_blackjack(self.dealer_hand)
+
         #to determine the winner based on the final totals
+        if player_blackjack and dealer_blackjack:
+            self.result = "Both have Blackjack! It's a tie."
+        elif player_blackjack:
+            self.result = "Player wins with Natural Blackjack!"
+            self.player_score += 1
+        elif dealer_blackjack:
+            self.result = "Dealer wins with Natural Blackjack!"
+            self.dealer_score += 1
         if player_total > 21:
             self.result = "Dealer wins! Player busts."
             self.dealer_score += 1
         elif dealer_total > 21:
             self.result = "Player wins! Dealer busts."
+            self.player_score += 1
+        elif self.has_triple_sevens(self.player_hand):
+            self.result = "Player wins with Triple Sevens!"
+            self.player_score += 1
+        elif self.has_five_card_charlie(self.player_hand):
+            self.result = "Player wins with Five-Card Charlie!"
             self.player_score += 1
         elif player_total > dealer_total:
             self.result = "Player wins!"
