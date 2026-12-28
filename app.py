@@ -62,7 +62,8 @@ class MainWindow(QMainWindow):
                     "stand":"filpcard.wav",
                     "win":"youwin.wav",
                     "lose":"youlose.wav",
-                    "card":"newround.wav"
+                    "card":"newround.wav",
+                    "surrender":"surrender.wav"
                 }
                 for name, filename in sound_files.items():
         
@@ -298,7 +299,8 @@ class MainWindow(QMainWindow):
             self.hit_button:"circle-plus.png",
             self.stand_button:"hand.png",
             self.new_round_button:"refresh-cw.png",
-            self.theme_button:"sun-moon.png"
+            self.theme_button:"sun-moon.png",
+            self.surrender_button: "flag.png"
         }
         for button, filename in icon_files.items():
 
@@ -428,6 +430,8 @@ class MainWindow(QMainWindow):
 
         if result is None:
             return
+
+        self.play_sound("surrender")
 
         # Reveal dealer's cards
         self.game.reveal_dealer_card()
