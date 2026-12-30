@@ -287,6 +287,44 @@ class MainWindow(QMainWindow):
         # Set PNG icons after creating all buttons
         self.set_button_icons()
 
+
+    # THEME SETTINGS
+    def load_theme(self):
+    
+        if self.current_theme == "dark":
+            filename = "style.qss"
+        else:
+            filename = "style_light.qss"
+    
+        theme_path = self.base_path / filename
+    
+        if theme_path.exists():
+    
+            with open(theme_path, "r", encoding="utf-8") as file:
+                self.setStyleSheet(file.read())
+    
+            # Update theme button text
+            if self.current_theme == "dark":
+                self.theme_button.setText("THEME: DARK")
+            else:
+                self.theme_button.setText("THEME: LIGHT")
+    
+        else:
+            print(f"Theme file not found: {theme_path}")
+    
+    def toggle_theme(self):
+    
+         if self.current_theme == "dark":
+            self.current_theme = "light"
+    
+         else:
+            self.current_theme = "dark"
+    
+        # Apply the selected theme
+         self.load_theme()
+
+
+
     def update_scoreboard(self):
          player_score, dealer_score = self.game.get_scores()
          self.score_label.setText(
@@ -609,38 +647,8 @@ class MainWindow(QMainWindow):
         self.feedback_label.style().unpolish(self.feedback_label)
         self.feedback_label.style().polish(self.feedback_label)
 
-  #Theme settiing
-    def load_theme(self):
-
-        if self.current_theme == "dark":
-            filename = "style.qss"
-
-        else:
-            filename = "style_light.qss"
-
-        theme_path = self.base_path / filename
-
-        if theme_path.exists():
-
-            with open(theme_path, "r", encoding="utf-8") as file:
-                self.setStyleSheet(file.read())
-
-        else:
-            print(f"Theme file not found: {theme_path}")
-
-    def toggle_theme(self):
-
-        if self.current_theme == "dark":
-
-            self.current_theme = "light"
-            self.theme_button.setText("THEME: LIGHT")
-
-        else:
-
-            self.current_theme = "dark"
-            self.theme_button.setText("THEME: DARK")
-
-        self.load_theme()
+  
+    
     
 # complete
 

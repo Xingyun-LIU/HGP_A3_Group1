@@ -1,0 +1,151 @@
+
+/* ==================================
+   GAME OF 21 - LIGHT THEME
+   ================================== */
+
+/* Main Window */
+QMainWindow {
+    background-color: #F2F5F3;
+}
+
+/* General Widgets */
+QWidget {
+    background-color: #F2F5F3;
+    color: #24352F;
+    font-family: "Segoe UI";
+    font-size: 14px;
+}
+
+/* Game Title */
+QLabel#title {
+    color: #176B4D;
+    font-size: 32px;
+    font-weight: bold;
+    padding: 10px;
+}
+
+/* Subtitle */
+QLabel#subtitle {
+    color: #65756E;
+    font-size: 15px;
+    padding: 5px;
+}
+
+/* Scoreboard */
+QLabel#scoreboard {
+    background-color: #FFFFFF;
+    color: #176B4D;
+    font-size: 20px;
+    font-weight: bold;
+    border: 2px solid #D4AF37;
+    border-radius: 12px;
+    padding: 12px;
+    margin: 5px 30px;
+}
+
+/* Dealer and Player Group Boxes */
+QGroupBox {
+    background-color: #FFFFFF;
+    color: #176B4D;
+    font-size: 18px;
+    font-weight: bold;
+    border: 2px solid #A8CBB8;
+    border-radius: 15px;
+    margin-top: 15px;
+    padding: 15px;
+}
+
+/* Group Box Titles */
+QGroupBox::title {
+    subcontrol-origin: margin;
+    subcontrol-position: top center;
+    padding: 5px 15px;
+    background-color: #FFFFFF;
+    color: #176B4D;
+}
+
+/* Card Labels */
+QLabel[card="true"] {
+    background-color: #FFFFFF;
+    color: #24352F;
+    font-size: 22px;
+    font-weight: bold;
+    border: 2px solid #D4AF37;
+    border-radius: 10px;
+}
+
+/* Total Labels */
+QLabel#total {
+    background-color: #E5F1E9;
+    color: #176B4D;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 8px;
+    padding: 5px;
+}
+
+/* Feedback Message */
+QLabel#feedback {
+    background-color: #FFFFFF;
+    color: #24352F;
+    font-size: 16px;
+    font-weight: bold;
+    border: 1px solid #A8CBB8;
+    border-radius: 10px;
+    padding: 12px;
+}
+
+/* Win Message */
+QLabel#feedback[result="win"] {
+    color: #15803D;
+    border: 2px solid #22C55E;
+}
+
+/* Lose Message */
+QLabel#feedback[result="lose"] {
+    color: #DC2626;
+    border: 2px solid #EF4444;
+}
+
+/* Draw Message */
+QLabel#feedback[result="draw"] {
+    color: #B77900;
+    border: 2px solid #EAB308;
+}
+
+/* General Buttons */
+QPushButton {
+    background-color: #176B4D;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: bold;
+    border: 2px solid #27845F;
+    border-radius: 10px;
+    padding: 10px 15px;
+}
+
+/* Button Hover */
+QPushButton:hover {
+    background-color: #25835F;
+    border: 2px solid #D4AF37;
+}
+
+/* Button Pressed */
+QPushButton:pressed {
+    background-color: #104B35;
+}
+
+/* Disabled Buttons */
+QPushButton:disabled {
+    background-color: #D7DEDA;
+    color: #929C96;
+    border: 1px solid #C2CCC5;
+}
+
+/* Footer */
+QLabel#footer {
+    color: #718078;
+    font-size: 12px;
+    padding: 5px;
+}
+
