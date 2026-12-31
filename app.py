@@ -9,6 +9,7 @@ from PyQt6.QtWidgets import (
 )
 
 from game_logic import Game21
+from statistics_panel import StatisticsPanel
 
 try:
     from PyQt6.QtMultimedia import QSoundEffect
@@ -90,9 +91,8 @@ class MainWindow(QMainWindow):
         )
         main_layout.addWidget(self.subtitle_label)
         #score board
-        self.score_label = self.make_label(
-            "PLAYER: 0     |     DEALER: 0", "scoreboard"
-        )
+        self.score_label = self.make_label("", "scoreboard")
+        self.score_label.setWordWrap(True)
         self.score_label.setSizePolicy(
             QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred
         )
@@ -131,11 +131,15 @@ class MainWindow(QMainWindow):
             button_layout.addWidget(button)
         main_layout.addLayout(button_layout)
 
-        # theme button, centred
+        # Reuse the theme row and scoreboard for session statistics.
         theme_layout = QHBoxLayout()
         self.theme_button = self.make_button("THEME: DARK", self.toggle_theme)
         theme_layout.addStretch()
         theme_layout.addWidget(self.theme_button)
+        self.reset_button = QPushButton("RESET STATISTICS")
+        self.reset_button.setMinimumHeight(self.theme_button.minimumHeight())
+        theme_layout.addWidget(self.reset_button)
+        self.statistics_panel = StatisticsPanel(self.game, self.score_label, self.reset_button)
         theme_layout.addStretch()
         main_layout.addLayout(theme_layout)
 
@@ -263,6 +267,7 @@ class MainWindow(QMainWindow):
             self.add_card(self.dealerCardsLayout, card)
 
         self.dealer_total_label.setText("Dealer is drawing...")
+        self.surrender_button.setEnabled(False)
         self.hit_button.setEnabled(False)
         self.stand_button.setEnabled(False)
         self.feedback_label.setText("Dealer's turn...")
@@ -335,12 +340,6 @@ class MainWindow(QMainWindow):
     def refresh_feedback_style(self):
         self.feedback_label.style().unpolish(self.feedback_label)
         self.feedback_label.style().polish(self.feedback_label)
-    #score board update
-    def update_scoreboard(self):
-        player_score, dealer_score = self.game.get_scores()
-        self.score_label.setText(
-            f"PLAYER: {player_score}     |     DEALER: {dealer_score}"
-        )
 
     def clear_layout(self, layout):
         while layout.count():
@@ -384,12 +383,14 @@ class MainWindow(QMainWindow):
         for button in (self.hit_button, self.stand_button,
                        self.surrender_button):
             button.setEnabled(True)
+        self.new_round_button.setEnabled(False)
 
         self.refresh_feedback_style()
 
     def end_round(self):
         self.dealer_timer.stop()
-        self.update_scoreboard()
+        self.statistics_panel.refresh()
+        self.new_round_button.setEnabled(True)
 
         for button in (self.hit_button, self.stand_button,
                        self.surrender_button):
