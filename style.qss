@@ -21,7 +21,7 @@ QLabel#title {
     color: #F4C95D;
     font-size: 32px;
     font-weight: bold;
-    padding: 3px;
+    padding: 10px;
 }
 
 /* Subtitle */
@@ -35,12 +35,12 @@ QLabel#subtitle {
 QLabel#scoreboard {
     background-color: #1B2A34;
     color: #F4C95D;
-    font-size: 17px;
+    font-size: 20px;
     font-weight: bold;
     border: 2px solid #D4AF37;
-    border-radius: 14px;
-    padding: 7px;
-    margin: 1px 5px;
+    border-radius: 12px;
+    padding: 12px;
+    margin: 5px 30px;
 }
 
 /* Dealer and Player Group Boxes */
@@ -52,7 +52,7 @@ QGroupBox {
     border: 2px solid #376B57;
     border-radius: 15px;
     margin-top: 15px;
-    padding: 5px;
+    padding: 15px;
 }
 
 /* Group Box Titles */
@@ -92,7 +92,7 @@ QLabel#feedback {
     font-weight: bold;
     border: 1px solid #376B57;
     border-radius: 10px;
-    padding: 7px;
+    padding: 12px;
 }
 
 /* Win Message */
@@ -121,7 +121,7 @@ QPushButton {
     font-weight: bold;
     border: 2px solid #398365;
     border-radius: 10px;
-    padding: 7px 8px;
+    padding: 10px 15px;
 }
 
 /* Button Hover */
@@ -138,20 +138,14 @@ QPushButton:pressed {
 /* Disabled Buttons */
 QPushButton:disabled {
     background-color: #303B42;
-    color: #BCCAD2;
+    color: #84919A;
     border: 1px solid #46535B;
 }
 
 /* Footer */
 QLabel#footer {
     color: #91A3A0;
-    font-size: 14px;
+    font-size: 12px;
     padding: 5px;
 }
 
-
-/* Keep keyboard focus visible even when the pointer is elsewhere. */
-QPushButton:enabled:focus {
-    border: 3px solid #F4C95D;
-    text-decoration: underline;
-}
