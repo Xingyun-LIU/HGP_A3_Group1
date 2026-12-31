@@ -1,202 +1,137 @@
+"""Manage Game of 21 rounds and session statistics independently of PyQt6."""
+
+# Based on the lecturer’s Assignment 3 starter script, game_logic.py.
+
 import random
 
+# Hatice Hazal contributed round setup, deck creation, scoring, dealer play and statistics.
 class Game21:
+    """Keep the deck and both hands for one round, with counters shared across rounds."""
     def __init__(self):
-        #Hatice Hazal - initalise the scoreboard for both player and dealer
+        """Start a session with zero scores and a shuffled opening deal."""
         self.player_score = 0
         self.dealer_score = 0
 
-        #initialise counters to track the outcomes of completed game rounds
         self.statistics = {
             "wins": 0,
             "losses": 0,
             "pushes": 0
         }
-        #to store the result of the current round
         self.result = None
         self.new_round()
 
-    #ROUND MANAGEMENT
-    #Hatice Hazal - Initialise a new game round by resetting the deck, hands and round state
     def new_round(self):
-        #create a new deck and randomly shuffle the cards
+        """Replace the deck and both hands while retaining completed session results."""
         self.deck = self.create_deck()
         random.shuffle(self.deck)
 
-        #Instead of removing cards from the deck,
-        #we keep an index of the "next card" to deal.
+        # The index advances through the shuffled list without removing cards.
         self.deck_position = 0
 
-        #Hands start empty; cards will be dealt after UI calls deal_initial_cards()
-        self.player_hand = []
-        self.dealer_hand = []
-
-        #The first dealer card starts hidden until Stand is pressed
         self.dealer_hidden_revealed = False
 
-        #mark the round as active and clear past results
         self.round_over = False
         self.result = None
 
-        #deal two starting cards for each player
         self.deal_initial_cards()
 
     def deal_initial_cards(self):
-        #deal two cards to the player and dealer
-        #the cards are taken from shuffled deck
+        """Deal two cards to each hand, reserving the first dealer card as face down."""
         self.player_hand = [self.draw_card(), self.draw_card()]
         self.dealer_hand = [self.draw_card(), self.draw_card()]
 
-    #DECK AND CARD DRAWING
-    #Hatice Hazal - This is to create a standard 52-card deck represented as text strings
-    #Each card contains a rank and a suit, for example 'A♠' or '10♥'
     def create_deck(self):
-        #define all possible cards and suits
+        """Return 52 distinct rank-and-suit strings, one for each rank and suit pair."""
         ranks = ["A"] + [str(n) for n in range(2, 11)] + ["J", "Q", "K"]
         suits = ["♠", "♥", "♦", "♣"]
 
-        #combine every rank with every suit to create a full deck
         return [f"{rank}{suit}" for rank in ranks for suit in suits]
 
     def draw_card(self):
-        #draw the next card from the deck and increment the position pointer
+        """Return the next unused card or raise ValueError if the deck is exhausted."""
         if self.deck_position >= len(self.deck):
             raise ValueError("No more cards in the deck")
-        
-        #get the next card using the current deck position
+
         card = self.deck[self.deck_position]
 
-        #move the position forward so the same card is not drawn again
         self.deck_position += 1
 
         return card
-    
-        #debugging output
-        print(f"Drawn card: {card}")
 
-    #HAND VALUES + ACE HANDLING
-    #Hatice Hazal - Convert a card string into it's numerical value
-    #Number cards are worth their face value,
-    #J, Q and K are worth 10
-    #An Ace initially counts as 11, however depending on how the round goes it can also be counted 1
     def card_value(self, card):
-        #remove the suit symbol to identift the card's rank
-        rank = card[:-1]  
+        """Return the value of a card string such as 10♥. Aces start at 11."""
+        rank = card[:-1]
 
-        #face cards are worth 10 points
         if rank in ["J", "Q", "K"]:
             return 10
 
-        #initially count ace as 11 points
         if rank == "A":
-            return 11 
+            return 11
 
-        #convert number cards into integers
         return int(rank)
 
     def hand_total(self, hand):
-    #add together the values of all cards in hand
-        total=sum(self.card_value(card) for card in hand)
+        """Score hand, a list of card strings, using the best available Ace values."""
+        total = sum(self.card_value(card) for card in hand)
 
-        #adjust for Aces if total is over 21
         aces = sum(1 for card in hand if card[:-1] == "A")
         while total > 21 and aces:
-            #count one Ace as 1 instead of 11 if the total is over 21
-            total -= 10 
+            # Changing one Ace from 11 to 1 subtracts exactly ten points.
+            total -= 10
             aces -= 1
-        return total 
- 
-    #PLAYER TOTALS
-    #Hatice Hazal - This is to return the player's current hand total
-    #this method is used by app.py
+        return total
+
     def player_total(self):
+        """Return the current player total with all Ace adjustments applied."""
         return self.hand_total(self.player_hand)
 
-
-    #Hatice Hazal - BLACKJACK RULES
-    #I implemented additional winning conditions
-    #Natural Blackjack: an Ace and a 10-value card in the initial hand
-    #Triple Sevens: exactly three cards with a value of seven is a win
-    #Five-Card Charlie: five cards without exceeding 21 is a win
-
-    #check whether a hand contains a natural Blackjack
-    def is_natural_blackjack(self, hand):
-        if len(hand) != 2:
-            return False
-        ranks = [card[:-1] for card in hand]
-        return (
-            "A" in ranks
-            and any(rank in ["10", "J", "Q", "K"] for rank in ranks)
-        )
-    #check whether the hand contains exactly three sevens.
-    def has_triple_sevens(self, hand):
-        return (
-            len(hand) == 3
-            and all(card[:-1] == "7" for card in hand)
-        )
-    #check whether the player has five cards that isn,t more than 21
-    def has_five_card_charlie(self, hand):
-        return len(hand) == 5 and self.hand_total(hand) <= 21
-
-    #PLAYER ACTIONS
-    #Hatice Hazal - This is a method to handle the player's Hit action by drawing a card and checking for a bust
     def player_hit(self):
-      #to prevent further actions after the round ends.
+        """Return the drawn card, scoring a bust immediately, or None after the round ends."""
         if self.round_over:
             return None
-        #to draw one card and add it to the player's hand.
         card = self.draw_card()
         self.player_hand.append(card)
-        #to check whether the player has exceeded 21.
         if self.player_total() > 21:
             self.decide_winner()
         return card
 
-    #This is to allow the player to surrender their hand and end the current round
     def player_surrender(self):
-        #dont allow surrender if the round is finished
+        """Count a surrender as one loss and return its message, or None if already over."""
         if self.round_over:
             return None
-        #to record the surrender as a player loss and display message
         self.result = "Player surrendered. Dealer wins."
         self.dealer_score += 1
         self.statistics["losses"] += 1
         self.round_over = True
         return self.result
 
-    #Hatice Hazal - DEALER ACTIONS
     def reveal_dealer_card(self):
-        #reveal the dealer's previously hidden card when player stands.
+        """Allow dealer_total to include the previously hidden card."""
         self.dealer_hidden_revealed = True
 
     def dealer_total(self):
-        #if the hidden card has been revealed, calculate the dealer's full total
+        """Return the visible card value before reveal and the complete total afterwards."""
         if self.dealer_hidden_revealed:
             return self.hand_total(self.dealer_hand)
-        else:
-            ##otherwise, only return the value of the dealer's visible first card
-            return self.card_value(self.dealer_hand[0])
+        # The interface hides index 0 and shows the second card.
+        return self.card_value(self.dealer_hand[1])
 
-    #Hatice Hazal - Handle the dealer's turn by drawing cards until reaching a total of 17 or higher
     def play_dealer_turn(self):
-        #reveal the dealer's hidden card before calculating their total
+        """Reveal the hand, draw below 17 and return only the new cards in deal order."""
         self.reveal_dealer_card()
 
-        #create a list to keep track of the cards drawn during this turn
         new_cards = []
 
-        #the dealer draw another card while their total is below 17
+        # Stand on 17, including a soft 17 with an Ace valued at 11.
         while self.dealer_total() < 17:
-         card = self.draw_card()
-         self.dealer_hand.append(card)
-         new_cards.append(card)
+            card = self.draw_card()
+            self.dealer_hand.append(card)
+            new_cards.append(card)
 
-        #return the newly drawn cards so the ui can display them
         return new_cards
-    
-    #WINNER DETERMINATION
-    #Hatice Hazal - Compare the final player and dealer totals to determine the round outcome
+
     def decide_winner(self):
+        """Return the result message. Repeated calls reuse the result without scoring twice."""
         if self.round_over:
             return self.result
 
@@ -204,28 +139,8 @@ class Game21:
         player_total = self.player_total()
         dealer_total = self.hand_total(self.dealer_hand)
 
-        player_blackjack = self.is_natural_blackjack(
-            self.player_hand
-        )
-        dealer_blackjack = self.is_natural_blackjack(
-            self.dealer_hand
-        )
-
-        #To return win or lose messages in game
-        #Natural Blackjack conditions
-        if player_blackjack and dealer_blackjack:
-            self.result = "Both have Blackjack! It's a tie."
-            self.statistics["pushes"] += 1
-        elif player_blackjack:
-            self.result = "Player wins with Natural Blackjack!"
-            self.player_score += 1
-            self.statistics["wins"] += 1
-        elif dealer_blackjack:
-            self.result = "Dealer wins with Natural Blackjack!"
-            self.dealer_score += 1
-            self.statistics["losses"] += 1
-        #bust conditions
-        elif player_total > 21:
+        # Assignment 3 compares totals only. Card count and ranks never break ties.
+        if player_total > 21:
             self.result = "Dealer wins! Player busts."
             self.dealer_score += 1
             self.statistics["losses"] += 1
@@ -233,16 +148,6 @@ class Game21:
             self.result = "Player wins! Dealer busts."
             self.player_score += 1
             self.statistics["wins"] += 1
-        #special winning conditions for player
-        elif self.has_triple_sevens(self.player_hand):
-            self.result = "Player wins with Triple Sevens!"
-            self.player_score += 1
-            self.statistics["wins"] += 1
-        elif self.has_five_card_charlie(self.player_hand):
-            self.result = "Player wins with Five-Card Charlie!"
-            self.player_score += 1
-            self.statistics["wins"] += 1
-        #normal comparison, only comparing card totals
         elif player_total > dealer_total:
             self.result = "Player wins!"
             self.player_score += 1
@@ -254,7 +159,7 @@ class Game21:
             self.statistics["losses"] += 1
 
         else:
-            self.result = "It's a tie!"
+            self.result = "Push (tie)!"
             self.statistics["pushes"] += 1
 
         self.round_over = True
@@ -262,29 +167,26 @@ class Game21:
         return self.result
 
     def get_scores(self):
-        #return the current scores as a tuple (player_score, dealer_score)
+        """Return a pair of session win counts in player, dealer order."""
         return self.player_score, self.dealer_score
 
-    #Hatice Hazal - STATISTICS
-    #This will calculate the wins for player by tracking wins, losses and ties
     def get_statistics(self):
-        #calculate the number of completed rounds
+        """Return a snapshot of wins, losses, pushes and the number of completed rounds."""
         total_rounds = (
             self.statistics["wins"]
             + self.statistics["losses"]
             + self.statistics["pushes"]
         )
-    
-        #return the statistics for the UI
+
         return {
             "wins": self.statistics["wins"],
             "losses": self.statistics["losses"],
             "pushes": self.statistics["pushes"],
             "total_rounds": total_rounds,
         }
-    
-    #reset all accumulated statistics and scoreboard values when the application closes
+
     def reset_statistics(self):
+        """Clear session counters without changing the current cards or turn."""
         self.statistics = {
             "wins": 0,
             "losses": 0,
