@@ -80,7 +80,6 @@ class Game21:
     #J, Q and K are worth 10
     #An Ace initially counts as 11, however depending on how the round goes it can also be counted 1
     def card_value(self, card):
-
         #remove the suit symbol to identift the card's rank
         rank = card[:-1]  
 
@@ -90,13 +89,13 @@ class Game21:
 
         #initially count ace as 11 points
         if rank == "A":
-            return 11 ,
+            return 11 
 
         #convert number cards into integers
         return int(rank)
 
     def hand_total(self, hand):
-        #add together the values of all cards in hand
+    #add together the values of all cards in hand
         total=sum(self.card_value(card) for card in hand)
 
         #adjust for Aces if total is over 21
@@ -105,7 +104,7 @@ class Game21:
             #count one Ace as 1 instead of 11 if the total is over 21
             total -= 10 
             aces -= 1
-        return total    
+        return total 
  
     #PLAYER TOTALS
     #Hatice Hazal - This is to return the player's current hand total
